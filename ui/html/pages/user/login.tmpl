@@ -1,0 +1,31 @@
+{{define "title"}}Login{{end}}
+{{define "extendhead"}}
+    <link rel="stylesheet" href="/static/css/forms.css">
+{{end}}
+
+{{define "main"}}
+    <form action="/user/login" method="POST">
+        {{range .Form.NonFieldErrors}}
+            <div class="error">{{.}}</div>
+        {{end}}
+        <div>
+            <label class="text-input-lable">Email
+            {{with .Form.FieldErrors.email}}
+                <div class="error">{{.}}</div>
+            {{end}}
+            </label>
+            <input type="email" name="email" value="{{.Form.Email}}" required>
+        </div>
+        <div>
+            <label class="text-input-lable">Password
+                {{with .Form.FieldErrors.password}}
+                    <div class="error">{{.}}</div>
+                {{end}}
+            </label>
+            <input type="password" name="password" minlength="8" required>
+        </div>
+        <div>
+            <input type="submit" value="Login">
+        </div>
+    </form>
+{{end}}

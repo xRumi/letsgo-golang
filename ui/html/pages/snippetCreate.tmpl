@@ -1,22 +1,24 @@
 {{define "title"}}Create a New Snippet{{end}}
 {{define "extendhead"}}
-    <link rel="stylesheet" href="/static/css/snippetCreate.css">
+    <link rel="stylesheet" href="/static/css/forms.css">
 {{end}}
 
 {{define "main"}}
     <form action="/snippet/create" method="POST">
         <div>
-            <label>Title: </label>
-            {{with .Form.FieldErrors.title}}
-                <div class="error">{{.}}</div>
-            {{end}}
+            <label class="text-input-lable">Title
+                {{with .Form.FieldErrors.title}}
+                    <div class="error">{{.}}</div>
+                {{end}}
+            </label>
             <input type="text" name="title" value="{{.Form.Title}}">
         </div>
         <div>
-            <label>Content: </label>
-            {{with .Form.FieldErrors.content}}
-                <div class="error">{{.}}</div>
-            {{end}}
+            <label class="text-input-lable">Content
+                {{with .Form.FieldErrors.content}}
+                    <div class="error">{{.}}</div>
+                {{end}}
+            </label>
             <textarea name="content">{{.Form.Content}}</textarea>
         </div>
         <div>

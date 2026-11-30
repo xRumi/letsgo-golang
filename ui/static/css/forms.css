@@ -1,3 +1,4 @@
+main {
 form {
     max-width: 700px;
     margin: 2rem auto;
@@ -13,7 +14,18 @@ form label {
     font-weight: 500;
 }
 
+form .text-input-lable {
+    position: relative;
+    top: 8px;
+    right: -6px;
+    background: white;
+    padding: 0 7px;
+    color: gray;
+}
+
 form input[type="text"],
+form input[type="email"],
+form input[type="password"],
 form textarea {
     width: 100%;
     padding: .7rem;
@@ -21,6 +33,7 @@ form textarea {
     border: 1px solid #d1d5db;
     border-radius: 6px;
     font: inherit;
+    outline: none;
 }
 
 form textarea {
@@ -31,9 +44,10 @@ form textarea {
 form input[type="radio"] { accent-color: #0969da; }
 
 form .error {
+    display: inherit;
     color: #cf222e;
-    font-size: .85rem;
-    margin-top: 10px;
+    font-size: 12px;
+    margin-top: 2px;
     margin-bottom: 2px;
 }
 
@@ -48,3 +62,13 @@ form input[type="submit"] {
 }
 
 form input[type="submit"]:hover { background: #0757b5; }
+
+form input:user-invalid {
+  border: 1px dashed red;
+  background-color: #fff0f0;
+}
+
+form input:valid {
+  border: 1px solid green;
+}
+}

@@ -12,7 +12,7 @@ type templateData struct {
 	TimeNow  time.Time
 	Snippet  models.Snippet
 	Snippets []models.Snippet
-	Form     SnippetCreateForm
+	Form     any
 	Flash    string
 }
 
@@ -38,9 +38,19 @@ func newTemplateCache() (map[string]*template.Template, error) {
 		return nil, err
 	}
 
+	subPages, err := filepath.Glob("./ui/html/pages/*/*.tmpl")
+	if err != nil {
+		return nil, err
+	}
+
+	pages = append(pages, subPages...)
+
 	for _, page := range pages {
 		// Extract filename
-		name := filepath.Base(page)
+		name, err := filepath.Rel("./ui/html/pages/", page)
+		if err != nil {
+			return nil, err
+		}
 
 		// Build template
 		ts, err := buildTemplate(page)

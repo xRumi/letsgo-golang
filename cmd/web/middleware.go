@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"strings"
 )
 
 // commonHeaders() sets default headers to all the responses.
@@ -43,7 +44,10 @@ func (app *application) logRequest(next http.Handler) http.Handler {
 			uri    = r.URL.RequestURI()
 		)
 
-		app.logger.Info("received request", "ip", ip, "proto", proto, "method", method, "uri", uri)
+		if !strings.HasPrefix(uri, "/static/") {
+			app.logger.Info("received request", "ip", ip, "proto", proto, "method", method, "uri", uri)
+		}
+
 		next.ServeHTTP(w, r)
 	})
 }

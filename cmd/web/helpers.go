@@ -35,11 +35,12 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 		return
 	}
 
-	// If Dev mode is active, do not cache.
+	// If Dev mode is active, do not use cache.
 	if app.devMode {
 		newTs, err := buildTemplate("./ui/html/pages/" + page)
 		if err != nil {
 			app.serverError(w, r, err)
+			return
 		}
 		ts = newTs
 	}
@@ -76,6 +77,8 @@ func getEnv(key, fallback string) string {
 	return fallback
 }
 
+// decodePostForm() decodes form data, panics on InvalidDecoderError because it
+// is server related.
 func (app *application) decodePostForm(r *http.Request, dst any) error {
 	err := r.ParseForm()
 	if err != nil {
@@ -89,4 +92,11 @@ func (app *application) decodePostForm(r *http.Request, dst any) error {
 		return err
 	}
 	return nil
+}
+
+// formError() renders the page with specified form data.
+func (app *application) formError(w http.ResponseWriter, r *http.Request, page string, form any) {
+	data := app.newTemplateData(r)
+	data.Form = form
+	app.render(w, r, http.StatusUnprocessableEntity, page, data)
 }

@@ -1,0 +1,36 @@
+{{define "title"}}Signup{{end}}
+{{define "extendhead"}}
+    <link rel="stylesheet" href="/static/css/forms.css">
+{{end}}
+
+{{define "main"}}
+    <form action="/user/signup" method="POST">
+        <div>
+            <label class="text-input-lable">Name
+                {{with .Form.FieldErrors.name}}
+                    <div class="error">{{.}}</div>
+                {{end}}
+            </label>
+            <input type="text" name="name" value="{{.Form.Name}}" required>
+        </div>
+        <div>
+            <label class="text-input-lable">Email
+            {{with .Form.FieldErrors.email}}
+                <div class="error">{{.}}</div>
+            {{end}}
+            </label>
+            <input type="email" name="email" value="{{.Form.Email}}" required>
+        </div>
+        <div>
+            <label class="text-input-lable">Password
+                {{with .Form.FieldErrors.password}}
+                    <div class="error">{{.}}</div>
+                {{end}}
+            </label>
+            <input type="password" name="password" minlength="8" required>
+        </div>
+        <div>
+            <input type="submit" value="Signup">
+        </div>
+    </form>
+{{end}}

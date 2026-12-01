@@ -18,6 +18,11 @@ func (app *application) home(w http.ResponseWriter, r *http.Request) {
 
 // userLoginPost() route handler for signup page.
 func (app *application) userSignup(w http.ResponseWriter, r *http.Request) {
+	// Redirect to home page if already logged in.
+	if app.isAuthenticated(r) {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 	data := app.newTemplateData(r)
 	data.Form = UserSignupForm{}
 	app.render(w, r, http.StatusOK, "user/signup.tmpl", data)
@@ -78,6 +83,11 @@ type UserLoginForm struct {
 
 // userLoginPost() route handler for login page.
 func (app *application) userLogin(w http.ResponseWriter, r *http.Request) {
+	// Redirect to home page if already logged in.
+	if app.isAuthenticated(r) {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 	data := app.newTemplateData(r)
 	data.Form = UserLoginForm{}
 	app.render(w, r, http.StatusOK, "user/login.tmpl", data)
@@ -145,6 +155,7 @@ func (app *application) userLogoutPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Remove user id from session.
 	app.sessionManager.Remove(r.Context(), "authenticatedUserId")
 
 	// Flash message.

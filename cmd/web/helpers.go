@@ -64,8 +64,9 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 // newTemplateData() returns default templateData structure.
 func (app *application) newTemplateData(r *http.Request) templateData {
 	return templateData{
-		TimeNow: time.Now(),
-		Flash:   app.sessionManager.PopString(r.Context(), "flash"),
+		TimeNow:         time.Now(),
+		Flash:           app.sessionManager.PopString(r.Context(), "flash"),
+		IsAuthenticated: app.isAuthenticated(r),
 	}
 }
 
@@ -99,4 +100,9 @@ func (app *application) formError(w http.ResponseWriter, r *http.Request, page s
 	data := app.newTemplateData(r)
 	data.Form = form
 	app.render(w, r, http.StatusUnprocessableEntity, page, data)
+}
+
+// isAuthenticated() returns if the user is authenticated or not.
+func (app *application) isAuthenticated(r *http.Request) bool {
+	return app.sessionManager.Exists(r.Context(), "authenticatedUserId")
 }

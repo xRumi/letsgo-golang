@@ -9,11 +9,12 @@ import (
 )
 
 type templateData struct {
-	TimeNow  time.Time
-	Snippet  models.Snippet
-	Snippets []models.Snippet
-	Form     any
-	Flash    string
+	TimeNow         time.Time
+	Snippet         models.Snippet
+	Snippets        []models.Snippet
+	Form            any
+	Flash           string
+	IsAuthenticated bool
 }
 
 // humanDate() returns formated time.Time string.

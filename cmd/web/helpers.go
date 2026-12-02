@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/go-playground/form/v4"
+	"github.com/justinas/nosurf"
 )
 
 // serverError() logs the error and sends Internal Server Error to the client.
@@ -36,7 +37,7 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 	}
 
 	// If Dev mode is active, do not use cache.
-	if app.devMode {
+	if app.options.devMode {
 		newTs, err := buildTemplate("./ui/html/pages/" + page)
 		if err != nil {
 			app.serverError(w, r, err)
@@ -67,6 +68,7 @@ func (app *application) newTemplateData(r *http.Request) templateData {
 		TimeNow:         time.Now(),
 		Flash:           app.sessionManager.PopString(r.Context(), "flash"),
 		IsAuthenticated: app.isAuthenticated(r),
+		CSRFToken:       nosurf.Token(r),
 	}
 }
 
@@ -105,4 +107,19 @@ func (app *application) formError(w http.ResponseWriter, r *http.Request, page s
 // isAuthenticated() returns if the user is authenticated or not.
 func (app *application) isAuthenticated(r *http.Request) bool {
 	return app.sessionManager.Exists(r.Context(), "authenticatedUserId")
+}
+
+type applicationOptions struct {
+	addr         string
+	databaseUrl  string
+	devMode      bool
+	cookieSecure bool
+}
+
+func (o *applicationOptions) populate() {
+	// Get configs.
+	o.addr = getEnv("WEB_ADDR", ":4000")
+	o.databaseUrl = getEnv("WEB_DATABASE_URL", "root:very-hard-password@/mydb?parseTime=true")
+	o.devMode = getEnv("WEB_DEV_MODE", "true") == "true"
+	o.cookieSecure = getEnv("WEB_COOKIE_SECURE", "false") == "true"
 }

@@ -18,32 +18,29 @@ import (
 )
 
 type application struct {
+	options        applicationOptions
 	logger         *slog.Logger
 	snippets       *models.SnippetModel
 	users          *models.UserModel
 	templateCache  map[string]*template.Template
 	formDecoder    *form.Decoder
 	sessionManager *scs.SessionManager
-	devMode        bool
 }
 
 func main() {
-	// Configs.
-	addr := getEnv("WEB_ADDR", ":4000")
-	databaseUrl := getEnv("WEB_DATABASE_URL", "root:very-hard-password@/mydb?parseTime=true")
-	devMode := getEnv("WEB_DEV_MODE", "true") == "true"
-	cookieSecure := getEnv("WEB_COOKIE_SECURE", "false") == "true"
+	var options applicationOptions
+	options.populate()
 
 	// Our logger.
 	logger := slog.New(tint.NewTextHandler(os.Stdout, nil))
 
 	// Log if dev mode is active.
-	if devMode {
+	if options.devMode {
 		logger.Info("dev mode is active")
 	}
 
 	// Connect to database.
-	db, err := openDB(databaseUrl)
+	db, err := openDB(options.databaseUrl)
 	if err != nil {
 		logger.Error(err.Error())
 		os.Exit(1)
@@ -64,23 +61,23 @@ func main() {
 	sessionManager := scs.New()
 	sessionManager.Store = mysqlstore.New(db)
 	sessionManager.Lifetime = 12 * time.Hour
-	sessionManager.Cookie.Secure = cookieSecure
+	sessionManager.Cookie.Secure = options.cookieSecure
 
 	// Initialize a new instance of application struct, containing all the
 	// dependencies.
 	app := &application{
+		options:        options,
 		logger:         logger,
 		snippets:       &models.SnippetModel{DB: db},
 		users:          &models.UserModel{DB: db},
 		templateCache:  templateCache,
 		formDecoder:    formDecoder,
 		sessionManager: sessionManager,
-		devMode:        devMode,
 	}
 
 	// Setup http server.
 	srv := &http.Server{
-		Addr:         addr,
+		Addr:         options.addr,
 		Handler:      app.routes(),
 		ErrorLog:     slog.NewLogLogger(logger.Handler(), slog.LevelError),
 		IdleTimeout:  time.Minute,
@@ -88,7 +85,7 @@ func main() {
 		WriteTimeout: 10 * time.Second,
 	}
 
-	logger.Info("starting server", "addr", addr)
+	logger.Info("starting server", "addr", options.addr)
 	err = srv.ListenAndServe()
 	logger.Error(err.Error())
 	os.Exit(1)

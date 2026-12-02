@@ -13,8 +13,8 @@ func (app *application) routes() http.Handler {
 	// Static files route. We don't want session middleware here.
 	mux.Handle("GET /static/", http.FileServer(http.Dir("./ui/")))
 
-	// Session middleware.
-	dynamic := alice.New(app.sessionManager.LoadAndSave)
+	// Unprotected middlewares: session, nosurf
+	dynamic := alice.New(app.sessionManager.LoadAndSave, app.noSurf)
 
 	mux.Handle("GET /{$}", dynamic.ThenFunc(app.home))
 	mux.Handle("GET /snippet/view/{id}", dynamic.ThenFunc(app.snippetView))
@@ -27,6 +27,7 @@ func (app *application) routes() http.Handler {
 	mux.Handle("POST /user/login", dynamic.ThenFunc(app.userLoginPost))
 	mux.Handle("POST /user/logout", dynamic.ThenFunc(app.userLogoutPost))
 
+	// Protected authenticated-only middleware.
 	protected := dynamic.Append(app.requireAuthentication)
 
 	// Snippet routes.

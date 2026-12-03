@@ -2,10 +2,12 @@ package main
 
 import (
 	"html/template"
+	"io/fs"
 	"path/filepath"
 	"time"
 
 	"letsgo.rumi/internal/models"
+	"letsgo.rumi/ui"
 )
 
 type templateData struct {
@@ -35,12 +37,12 @@ func newTemplateCache() (map[string]*template.Template, error) {
 	cache := map[string]*template.Template{}
 
 	// Get all filepaths that match the pattern
-	pages, err := filepath.Glob("./ui/html/pages/*.tmpl")
+	pages, err := fs.Glob(ui.EmbedFiles, "html/pages/*.tmpl")
 	if err != nil {
 		return nil, err
 	}
 
-	subPages, err := filepath.Glob("./ui/html/pages/*/*.tmpl")
+	subPages, err := fs.Glob(ui.EmbedFiles, "html/pages/*/*.tmpl")
 	if err != nil {
 		return nil, err
 	}
@@ -49,13 +51,13 @@ func newTemplateCache() (map[string]*template.Template, error) {
 
 	for _, page := range pages {
 		// Extract filename
-		name, err := filepath.Rel("./ui/html/pages/", page)
+		name, err := filepath.Rel("html/pages/", page)
 		if err != nil {
 			return nil, err
 		}
 
 		// Build template
-		ts, err := buildTemplate(page)
+		ts, err := buildTemplate(ui.EmbedFiles, page)
 		if err != nil {
 			return nil, err
 		}
@@ -67,21 +69,21 @@ func newTemplateCache() (map[string]*template.Template, error) {
 }
 
 // buildTemplate() returns a parsed template for a template page.
-func buildTemplate(page string) (*template.Template, error) {
+func buildTemplate(fs fs.FS, page string) (*template.Template, error) {
 	// Parse base template.
-	ts, err := template.New(page).Funcs(templateFunctions).ParseFiles("./ui/html/base.tmpl")
+	ts, err := template.New(page).Funcs(templateFunctions).ParseFS(fs, "html/base.tmpl")
 	if err != nil {
 		return nil, err
 	}
 
 	// Parse all the partial templates.
-	ts, err = ts.ParseGlob("./ui/html/partials/*.tmpl")
+	ts, err = ts.ParseFS(fs, "html/partials/*.tmpl")
 	if err != nil {
 		return nil, err
 	}
 
 	// Parse page template.
-	ts, err = ts.ParseFiles(page)
+	ts, err = ts.ParseFS(fs, page)
 	if err != nil {
 		return nil, err
 	}

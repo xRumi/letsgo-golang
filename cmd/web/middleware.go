@@ -71,7 +71,7 @@ func (app *application) requireAuthentication(next http.Handler) http.Handler {
 	})
 }
 
-// noSurf()
+// noSurf() provides csrf token.
 func (app *application) noSurf(next http.Handler) http.Handler {
 	csrfHandler := nosurf.New(next)
 	csrfHandler.SetBaseCookie(http.Cookie{
@@ -82,6 +82,7 @@ func (app *application) noSurf(next http.Handler) http.Handler {
 	return csrfHandler
 }
 
+// authenticate() authenticates user.
 func (app *application) authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := app.sessionManager.GetInt(r.Context(), "authenticatedUserId")

@@ -10,6 +10,7 @@ import (
 
 	"github.com/go-playground/form/v4"
 	"github.com/justinas/nosurf"
+	"letsgo.rumi/ui"
 )
 
 // serverError() logs the error and sends Internal Server Error to the client.
@@ -36,9 +37,9 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 		return
 	}
 
-	// If Dev mode is active, do not use cache.
+	// If Dev mode is active, do not use cache or embed files.
 	if app.options.devMode {
-		newTs, err := buildTemplate("./ui/html/pages/" + page)
+		newTs, err := buildTemplate(ui.Files, "html/pages/"+page)
 		if err != nil {
 			app.serverError(w, r, err)
 			return

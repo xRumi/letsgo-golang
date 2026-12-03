@@ -14,7 +14,7 @@ func (app *application) routes() http.Handler {
 	mux.Handle("GET /static/", http.FileServer(http.Dir("./ui/")))
 
 	// Unprotected middlewares: session, nosurf
-	dynamic := alice.New(app.sessionManager.LoadAndSave, app.noSurf)
+	dynamic := alice.New(app.sessionManager.LoadAndSave, app.noSurf, app.authenticate)
 
 	mux.Handle("GET /{$}", dynamic.ThenFunc(app.home))
 	mux.Handle("GET /snippet/view/{id}", dynamic.ThenFunc(app.snippetView))

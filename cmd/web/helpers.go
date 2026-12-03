@@ -106,7 +106,11 @@ func (app *application) formError(w http.ResponseWriter, r *http.Request, page s
 
 // isAuthenticated() returns if the user is authenticated or not.
 func (app *application) isAuthenticated(r *http.Request) bool {
-	return app.sessionManager.Exists(r.Context(), "authenticatedUserId")
+	isAuthenticated, ok := r.Context().Value(isAuthenticatedContextKey).(bool)
+	if !ok {
+		return false
+	}
+	return isAuthenticated
 }
 
 type applicationOptions struct {

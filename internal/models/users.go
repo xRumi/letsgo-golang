@@ -11,6 +11,15 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+// UserModel interface.
+type UserModelInterface interface {
+	Insert(name, email, password string) error
+	Get(id int) (User, error)
+	Authenticate(email, password string) (int, error)
+	Exists(id int) (bool, error)
+}
+
+// User type to hold data for individual user.
 type User struct {
 	ID       int
 	Name     string
@@ -92,6 +101,7 @@ func (m *UserModel) Authenticate(email, password string) (int, error) {
 	return id, nil
 }
 
+// Exists() returns if user exists or not.
 func (m *UserModel) Exists(id int) (bool, error) {
 	var exists bool
 

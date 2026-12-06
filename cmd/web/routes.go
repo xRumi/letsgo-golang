@@ -11,8 +11,9 @@ import (
 func (app *application) routes() http.Handler {
 	mux := http.NewServeMux()
 
-	// Static files route. We don't want session middleware here.
+	// Static files route. We don't want middlewares here.
 	mux.Handle("GET /static/", http.FileServerFS(ui.EmbedFiles))
+	mux.HandleFunc("GET /ping", app.ping)
 
 	// Unprotected middlewares: session, nosurf
 	dynamic := alice.New(app.sessionManager.LoadAndSave, app.noSurf, app.authenticate)

@@ -6,6 +6,13 @@ import (
 	"time"
 )
 
+// SnippetModel interface.
+type SnippetModelInterface interface {
+	Insert(title, content string, expires int) (int, error)
+	Get(id int) (Snippet, error)
+	Latest() ([]Snippet, error)
+}
+
 // Snippet type to hold data for individual snippet.
 type Snippet struct {
 	ID      int
@@ -21,7 +28,7 @@ type SnippetModel struct {
 }
 
 // Insert() inserts a new snippet into the database.
-func (m *SnippetModel) Insert(title string, content string, expires int) (int, error) {
+func (m *SnippetModel) Insert(title, content string, expires int) (int, error) {
 	stmt := `INSERT INTO snippets (title, content, created, expires)
 	VALUES(?, ?, UTC_TIMESTAMP(), DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? DAY));`
 

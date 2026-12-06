@@ -16,6 +16,11 @@ func (app *application) home(w http.ResponseWriter, r *http.Request) {
 	app.render(w, r, http.StatusOK, "home.tmpl", data)
 }
 
+// ping() pong.
+func (app *application) ping(w http.ResponseWriter, r *http.Request) {
+	w.Write([]byte("OK"))
+}
+
 // userLoginPost() route handler for signup page.
 func (app *application) userSignup(w http.ResponseWriter, r *http.Request) {
 	// Redirect to home page if already logged in.

@@ -22,7 +22,10 @@ type templateData struct {
 
 // humanDate() returns formated time.Time string.
 func humanDate(t time.Time) string {
-	return t.Format("02 Jan 2006 at 15:04")
+	if t.IsZero() {
+		return ""
+	}
+	return t.Format("2 Jan 2006 at 15:04")
 }
 
 // Template functions.

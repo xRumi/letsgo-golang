@@ -1,6 +1,7 @@
 package validator
 
 import (
+	"net/mail"
 	"regexp"
 	"slices"
 	"strings"
@@ -11,8 +12,6 @@ type Validator struct {
 	FieldErrors    map[string]string
 	NonFieldErrors []string
 }
-
-var EmailRX = regexp.MustCompile("^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$")
 
 // Valied() returns true if there is no error.
 func (v *Validator) Valid() bool {
@@ -53,19 +52,41 @@ func MaxChars(value string, n int) bool {
 	return utf8.RuneCountInString(value) <= n
 }
 
-// PermittedValue() returns true if a value is in a list of specific permitted
+// PermittedValue() returns true if value is in a list of specific permitted
 // values.
 func PermittedValue[T comparable](value T, permittedValues ...T) bool {
 	return slices.Contains(permittedValues, value)
 }
 
-// MinChars() returns true if a value contains atleast n characters.
+// MinChars() returns true if value contains atleast n characters.
 func MinChars(value string, n int) bool {
 	return utf8.RuneCountInString(value) >= n
 }
 
-// Matches() returns true if a value matches a provided compiled regular
+// Matches() returns true if value matches a provided compiled regular
 // expression pattern.
 func Matches(value string, rx *regexp.Regexp) bool {
 	return rx.MatchString(value)
+}
+
+// Matches() returns true if value is a valid email address.
+func ValidEmail(value string) bool {
+	addr, err := mail.ParseAddress(value)
+	if err != nil {
+		return false
+	}
+
+	// Rejects: John Doe <john@example.com>
+	if addr.Address != value {
+		return false
+	}
+
+	// Must contain local-part and domain.
+	parts := strings.Split(addr.Address, "@")
+	if len(parts) != 2 {
+		return false
+	}
+
+	// Domain must contain have dot.
+	return strings.Contains(parts[1], ".")
 }

@@ -2,12 +2,16 @@ package main
 
 import (
 	"bytes"
+	"html"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 	"os"
+	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,6 +21,7 @@ import (
 	"letsgo.rumi/internal/models/mocks"
 )
 
+// newTestApplication() creates dummy application struct.
 func newTestApplication(t *testing.T) *application {
 	var options applicationOptions
 	options.populate()
@@ -40,8 +45,10 @@ func newTestApplication(t *testing.T) *application {
 	sessionManager.Cookie.Secure = options.cookieSecure
 
 	return &application{
-		options:        options,
-		logger:         slog.New(tint.NewTextHandler(os.Stdout, nil)),
+		options: options,
+		logger: slog.New(tint.NewTextHandler(os.Stdout, &tint.Options{
+			Level: slog.LevelWarn,
+		})),
 		snippets:       &mocks.SnippetModel{},
 		users:          &mocks.UserModel{},
 		templateCache:  templateCache,
@@ -54,6 +61,7 @@ type testServer struct {
 	*httptest.Server
 }
 
+// newTestServer() creates dummy server.
 func newTestServer(t *testing.T, h http.Handler) *testServer {
 	ts := httptest.NewServer(h)
 
@@ -62,8 +70,9 @@ func newTestServer(t *testing.T, h http.Handler) *testServer {
 		t.Fatal(err)
 	}
 
-	ts.Client().Jar = jar
-	ts.Client().CheckRedirect = func(req *http.Request, via []*http.Request) error {
+	client := ts.Client()
+	client.Jar = jar
+	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		return http.ErrUseLastResponse
 	}
 
@@ -81,4 +90,43 @@ func (ts *testServer) get(t *testing.T, url string) (int, http.Header, string) {
 	body, err := io.ReadAll(rs.Body)
 	body = bytes.TrimSpace(body)
 	return rs.StatusCode, rs.Header, string(body)
+}
+
+// postForm() makes a POST request to url with form using testServer client.
+func (ts *testServer) postForm(t *testing.T, url string, form url.Values) (int, http.Header, string) {
+	req, err := http.NewRequest(http.MethodPost, ts.URL+url, strings.NewReader(form.Encode()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer req.Body.Close()
+
+	// Content-Type required for the body to be treated as form.
+	// Sec-Fetch-Site required for nosurf to work
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+
+	rs, err := ts.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rs.Body.Close()
+
+	body, err := io.ReadAll(rs.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body = bytes.TrimSpace(body)
+
+	return rs.StatusCode, rs.Header, string(body)
+}
+
+var csrfTokenRX = regexp.MustCompile(`<input type="hidden" name="csrf_token" value="(.+)">`)
+
+// extractCSRFToken() extracts csrf token from body.
+func extractCSRFToken(t *testing.T, body string) string {
+	matches := csrfTokenRX.FindStringSubmatch(body)
+	if len(matches) < 2 {
+		t.Fatal("no csrf token found in body")
+	}
+	return html.UnescapeString(matches[1])
 }

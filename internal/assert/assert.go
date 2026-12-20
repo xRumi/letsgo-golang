@@ -20,3 +20,21 @@ func StringContains(t *testing.T, actual, expectedSubstring string) {
 		t.Errorf("got: %v; expected to contain: %v", actual, expectedSubstring)
 	}
 }
+
+func NilError(t *testing.T, actual error) {
+	t.Helper()
+
+	if actual != nil {
+		t.Errorf("got: %v; expected: nil", actual)
+	}
+}
+
+func WantErr(t *testing.T, actual error, expected bool) {
+	t.Helper()
+
+	if !expected && actual != nil {
+		t.Errorf("got: %v; expected: nil", actual)
+	} else if expected && actual == nil {
+		t.Errorf("got: %v; expected: error", actual)
+	}
+}

@@ -8,7 +8,7 @@ import (
 
 var mockUser = models.User{
 	ID:       1,
-	Name:     "alice",
+	Name:     "Alice",
 	Email:    "alice@example.com",
 	Password: []byte("pa$$word"),
 	Created:  time.Now(),

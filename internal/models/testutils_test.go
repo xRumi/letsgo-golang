@@ -2,13 +2,30 @@ package models
 
 import (
 	"database/sql"
+	"fmt"
 	"os"
 	"testing"
 )
 
+// getEnv() returns environment variable if exist otherwise fallback string.
+func getEnv(key, fallback string) string {
+	if value, exists := os.LookupEnv(key); exists {
+		return value
+	}
+	return fallback
+}
+
 func newTestDB(t *testing.T) *sql.DB {
-	// TODO: make it configurable.
-	db, err := sql.Open("mysql", "test_web:new_password@tcp(localhost:3306)/test_snippetbox?parseTime=true&multiStatements=true")
+	dbURL_test := fmt.Sprintf("%s:%s@%s(%s)/%s?%s",
+		getEnv("DB_USER_TEST", "web_test"),
+		getEnv("DB_PASS_TEST", "pa$$word"),
+		getEnv("DB_PROT", "tcp"),
+		getEnv("DB_ADDR", ""),
+		getEnv("DB_NAME_TEST", "mydb"),
+		"parseTime=true&multiStatements=true",
+	)
+
+	db, err := sql.Open("mysql", dbURL_test)
 	if err != nil {
 		t.Fatal(err)
 	}

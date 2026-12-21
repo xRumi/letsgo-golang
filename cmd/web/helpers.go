@@ -2,10 +2,13 @@ package main
 
 import (
 	"bytes"
+	"database/sql"
 	"errors"
+	"flag"
 	"fmt"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"time"
 
 	"github.com/go-playground/form/v4"
@@ -18,7 +21,15 @@ func (app *application) serverError(w http.ResponseWriter, r *http.Request, err 
 	var (
 		method = r.Method
 		uri    = r.URL.RequestURI()
+		trace  = string(debug.Stack())
 	)
+
+	if app.options.debug {
+		body := fmt.Sprintf("%s\n%s", err, trace)
+		http.Error(w, body, http.StatusInternalServerError)
+		return
+	}
+
 	app.logger.Error(err.Error(), "method", method, "uri", uri)
 	http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 }
@@ -38,7 +49,7 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 	}
 
 	// If Dev mode is active, do not use cache or embed files.
-	if app.options.devMode {
+	if app.options.debug {
 		newTs, err := buildTemplate(ui.Files, "html/pages/"+page)
 		if err != nil {
 			app.serverError(w, r, err)
@@ -116,15 +127,42 @@ func (app *application) isAuthenticated(r *http.Request) bool {
 
 type applicationOptions struct {
 	addr         string
-	databaseUrl  string
-	devMode      bool
+	dbURL        string
+	debug        bool
 	cookieSecure bool
 }
 
 func (o *applicationOptions) populate() {
-	// Get configs.
+	// Get configurations from environment and flags.
 	o.addr = getEnv("WEB_ADDR", ":4000")
-	o.databaseUrl = getEnv("WEB_DATABASE_URL", "root:very-hard-password@/mydb?parseTime=true")
-	o.devMode = getEnv("WEB_DEV_MODE", "true") == "true"
 	o.cookieSecure = getEnv("WEB_COOKIE_SECURE", "false") == "true"
+
+	o.dbURL = fmt.Sprintf("%s:%s@%s(%s)/%s?%s",
+		getEnv("DB_USER", "web"),
+		getEnv("DB_PASS", "pa$$word"),
+		getEnv("DB_PROT", "tcp"),
+		getEnv("DB_ADDR", ""),
+		getEnv("DB_NAME", "mydb"),
+		"parseTime=true",
+	)
+
+	// Flags.
+	debug := flag.Bool("debug", false, "Enable debug mode")
+	flag.Parse()
+
+	o.debug = *debug
+}
+
+// openDB() opens MySQL database connection.
+func openDB(dsn string) (*sql.DB, error) {
+	db, err := sql.Open("mysql", dsn)
+	if err != nil {
+		return nil, err
+	}
+	err = db.Ping()
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+	return db, nil
 }

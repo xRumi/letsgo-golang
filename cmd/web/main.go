@@ -1,7 +1,6 @@
 package main
 
 import (
-	"database/sql"
 	"html/template"
 	"log/slog"
 	"net/http"
@@ -35,12 +34,12 @@ func main() {
 	logger := slog.New(tint.NewTextHandler(os.Stdout, nil))
 
 	// Log if dev mode is active.
-	if options.devMode {
+	if options.debug {
 		logger.Info("dev mode is active")
 	}
 
 	// Connect to database.
-	db, err := openDB(options.databaseUrl)
+	db, err := openDB(options.dbURL)
 	if err != nil {
 		logger.Error(err.Error())
 		os.Exit(1)
@@ -89,18 +88,4 @@ func main() {
 	err = srv.ListenAndServe()
 	logger.Error(err.Error())
 	os.Exit(1)
-}
-
-// openDB() opens MySQL database connection.
-func openDB(dsn string) (*sql.DB, error) {
-	db, err := sql.Open("mysql", dsn)
-	if err != nil {
-		return nil, err
-	}
-	err = db.Ping()
-	if err != nil {
-		db.Close()
-		return nil, err
-	}
-	return db, nil
 }

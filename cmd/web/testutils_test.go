@@ -28,9 +28,9 @@ func newTestApplication(t *testing.T) *application {
 
 	// Running go test, changes cwd to the package level,
 	// so ui.Files points to non-existent "ui" folder in package directory.
-	// Disabling devMode means ui.EmbedFiles will be used which was embed
+	// Disabling debug means ui.EmbedFiles will be used which was embed
 	// using the actual "ui" folder.
-	options.devMode = false
+	options.debug = false
 
 	// Template cache.
 	templateCache, err := newTemplateCache()
